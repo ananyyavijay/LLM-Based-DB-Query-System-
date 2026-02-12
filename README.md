@@ -32,8 +32,8 @@ User → Express Server → LLM (Ollama) → Tool Invocation → MongoDB → Fro
 
 ## Database Structure
 
--Database Name: college
--Collection Name: students
+- Database Name: `college`
+- Collection Name: `students`
 
 ### Fields
 
