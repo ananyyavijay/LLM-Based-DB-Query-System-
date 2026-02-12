@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MongoDB LLM Query</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd6ec, #e0c3fc);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 80%;
+      max-width: 800px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .question-box {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 12px;
+      display: flex;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 25px;
+    }
+
+    .answer-box {
+      background: rgba(245, 230, 255, 0.9);
+      padding: 20px;
+      border-radius: 12px;
+      min-height: 150px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      white-space: pre-wrap;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 12px 18px;
+      border-radius: 8px;
+      border: none;
+      background: #c084fc;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #a855f7;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>Ask Query from DB</h2>
+
+    <div class="question-box">
+      <input type="text" id="question" placeholder="Type your question here...">
+      <button onclick="sendQuery()">Submit</button>
+    </div>
+
+    <div class="answer-box" id="result">
+      Your result will appear here...
+    </div>
+
+  </div>
+
+<script>
+function sendQuery() {
+  const question = document.getElementById("question").value;
+
+  fetch("/query", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ question })
+  })
+  .then(res => {
+    if (!res.ok) {
+      throw new Error("Server error");
+    }
+    return res.json();
+  })
+  // .then(data => {
+  //   document.getElementById("result").innerText =
+  //     JSON.stringify(data, null, 2);
+  // })
+  .then(data => {
+  if (data.error) {
+    document.getElementById("result").innerText = data.error;
+    return;
+  }
+
+  if (data.length === 0) {
+    document.getElementById("result").innerText = "No results found";
+    return;
+  }
+
+  let output = "";
+
+  data.forEach(student => {
+    output += `Name: ${student.name}\nMarks: ${student.marks}\nBranch: ${student.branch}\n\n`;
+  });
+
+  document.getElementById("result").innerText = output;
+})
+
+  .catch(err => {
+    document.getElementById("result").innerText =
+      "Error: " + err.message;
+  });
+}
+</script>
+
+</body>
+</html> 
+
